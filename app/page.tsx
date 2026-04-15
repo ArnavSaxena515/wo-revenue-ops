@@ -28,8 +28,8 @@ export default function Page() {
   const [loading, setLoading] = useState(true)
   const [syncing, setSyncing] = useState(false)
   const [tab, setTab] = useState<Tab>('customers')
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const pollStopRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastSeenRef = useRef<string | null>(null)
+  const syncStartRef = useRef<number | null>(null)
 
   const fetchData = useCallback(async () => {
     try {
@@ -42,6 +42,7 @@ export default function Page() {
         revenue_recognition: json.revenue_recognition || [],
         last_synced: json.last_synced || null,
       })
+      if (json.last_synced) lastSeenRef.current = json.last_synced
     } catch (e) {
       console.error('fetchData failed:', e)
     } finally {
@@ -49,35 +50,56 @@ export default function Page() {
     }
   }, [])
 
-  useEffect(() => { fetchData() }, [fetchData])
-
-  const stopPolling = useCallback(() => {
-    if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null }
-    if (pollStopRef.current) { clearTimeout(pollStopRef.current); pollStopRef.current = null }
-    setSyncing(false)
-  }, [])
-
-  useEffect(() => () => stopPolling(), [stopPolling])
+  // Continuous status polling every 5s — checks for new data regardless of sync button
+  useEffect(() => {
+    let cancelled = false
+    const checkStatus = async () => {
+      try {
+        const res = await fetch('/api/status', { cache: 'no-store' })
+        const { last_updated } = (await res.json()) as { last_updated: string | null }
+        if (cancelled) return
+        if (last_updated && last_updated !== lastSeenRef.current) {
+          lastSeenRef.current = last_updated
+          await fetchData()
+          // If we were mid-sync, mark it complete once fresh data arrives
+          if (syncStartRef.current) {
+            setSyncing(false)
+            syncStartRef.current = null
+          }
+        } else if (syncStartRef.current && Date.now() - syncStartRef.current > 90000) {
+          // Safety: clear spinner after 90s even if no new data
+          setSyncing(false)
+          syncStartRef.current = null
+        }
+      } catch (e) {
+        console.error('status poll failed:', e)
+      }
+    }
+    // Initial data load then start status polling
+    fetchData().then(() => { if (!cancelled) checkStatus() })
+    const id = setInterval(checkStatus, 5000)
+    return () => { cancelled = true; clearInterval(id) }
+  }, [fetchData])
 
   const handleSync = async () => {
     setSyncing(true)
+    syncStartRef.current = Date.now()
     try {
       await fetch('/api/sync', { method: 'POST' })
     } catch (e) {
       console.error('sync failed:', e)
+      setSyncing(false)
+      syncStartRef.current = null
     }
-    // begin polling
-    if (pollRef.current) clearInterval(pollRef.current)
-    pollRef.current = setInterval(fetchData, 3000)
-    if (pollStopRef.current) clearTimeout(pollStopRef.current)
-    pollStopRef.current = setTimeout(stopPolling, 40000)
-    fetchData()
+    // No burst polling — the continuous 5s status poll will pick up new data automatically
   }
 
   const handleReset = async () => {
     await fetch('/api/reset', { method: 'POST' })
+    lastSeenRef.current = null
+    syncStartRef.current = null
+    setSyncing(false)
     setData(EMPTY)
-    stopPolling()
     fetchData()
   }
 
