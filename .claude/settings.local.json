@@ -5,7 +5,13 @@
       "Bash(gh auth:*)",
       "Bash(git init:*)",
       "Bash(git add:*)",
-      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Initial commit: WO Revenue Ops\")"
+      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Initial commit: WO Revenue Ops\")",
+      "Bash(gh repo:*)",
+      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Wire Refold workflow trigger into /api/sync\")",
+      "Bash(git push:*)",
+      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Fix TS inference error in scanKeys destructuring\")",
+      "Bash(curl -s https://wo-revenue-ops-q67f.vercel.app/api/data)",
+      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Ingest: tolerant payload shapes + /api/debug endpoint\")"
     ]
   }
 }
