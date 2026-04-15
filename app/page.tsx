@@ -70,7 +70,7 @@ export default function Page() {
     if (pollRef.current) clearInterval(pollRef.current)
     pollRef.current = setInterval(fetchData, 3000)
     if (pollStopRef.current) clearTimeout(pollStopRef.current)
-    pollStopRef.current = setTimeout(stopPolling, 60000)
+    pollStopRef.current = setTimeout(stopPolling, 40000)
     fetchData()
   }
 
