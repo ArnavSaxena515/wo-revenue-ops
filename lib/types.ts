@@ -14,6 +14,7 @@ export interface Contract {
   'source-id': string
   'contract-name': string
   'customer-source-id': string
+  'customer-name'?: string
   'plan-name': string
   'start-date': string
   'end-date': string
@@ -27,6 +28,7 @@ export interface Invoice {
   'source-id': string
   'invoice-number': string
   'customer-source-id': string
+  'customer-name'?: string
   amount: string
   balance: string
   status: string

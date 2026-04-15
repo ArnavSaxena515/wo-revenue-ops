@@ -4,16 +4,23 @@ import { Customer, Invoice } from '@/lib/types'
 import { DataTable, Column } from './DataTable'
 import { InvoiceStatusBadge, StripeBadge } from './StatusBadge'
 import { formatCurrency, formatDate } from '@/lib/format'
+import { buildCustomerMap, resolveCustomerName } from '@/lib/customerName'
 
 export function InvoicesTable({ rows, customers }: { rows: Invoice[]; customers: Customer[] }) {
-  const nameMap = new Map<string, string>()
+  const customerMap = buildCustomerMap(customers)
   const emailMap = new Map<string, string>()
   for (const c of customers) {
-    nameMap.set(c['source-id'], c.name)
-    emailMap.set(c['source-id'], c.email)
+    if (c.email) emailMap.set(c['source-id'], c.email)
   }
-  const customerLabel = (r: Invoice) =>
-    nameMap.get(r['customer-source-id']) || emailMap.get(r['customer-source-id']) || r['customer-source-id'] || '—'
+
+  const customerLabel = (r: Invoice) => {
+    const resolved = resolveCustomerName(r as unknown as Record<string, unknown>, customerMap)
+    // If resolved is just the raw source-id (no name found), prefer email
+    if (resolved && resolved !== '—' && resolved !== r['customer-source-id']) return resolved
+    const email = emailMap.get(r['customer-source-id'])
+    if (email) return email
+    return resolved || '—'
+  }
 
   const columns: Column<Invoice>[] = [
     {

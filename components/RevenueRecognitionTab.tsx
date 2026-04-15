@@ -5,8 +5,11 @@ import { DataTable, Column } from './DataTable'
 import { CollectabilityBadge, TypeBadge } from './StatusBadge'
 import { ProgressBar } from './ProgressBar'
 import { formatCurrency } from '@/lib/format'
+import { resolveCustomerName } from '@/lib/customerName'
 
-export function RevenueRecognitionTab({ rows }: { rows: RevenueRecognition[] }) {
+export function RevenueRecognitionTab({ rows, customerMap }: { rows: RevenueRecognition[]; customerMap: Map<string, string> }) {
+  const customerName = (r: RevenueRecognition) =>
+    resolveCustomerName(r as unknown as Record<string, unknown>, customerMap)
   const total = rows.reduce((s, r) => s + (parseFloat(r['total-value']) || 0), 0)
   const recognized = rows.reduce((s, r) => s + (parseFloat(r.recognized) || 0), 0)
   const deferred = rows.reduce((s, r) => s + (parseFloat(r.deferred) || 0), 0)
@@ -22,8 +25,9 @@ export function RevenueRecognitionTab({ rows }: { rows: RevenueRecognition[] }) 
   const columns: Column<RevenueRecognition>[] = [
     {
       key: 'customer', header: 'Customer',
-      sortValue: (r) => r.customer || '',
-      render: (r) => <span className="font-semibold text-[#1a1a2e]">{r.customer || '—'}</span>,
+      sortValue: customerName,
+      searchValue: customerName,
+      render: (r) => <span className="font-semibold text-[#1a1a2e]">{customerName(r)}</span>,
     },
     {
       key: 'performance-obligation', header: 'Performance Obligation',

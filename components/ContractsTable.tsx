@@ -4,9 +4,10 @@ import { Contract } from '@/lib/types'
 import { DataTable, Column } from './DataTable'
 import { ContractStatusBadge } from './StatusBadge'
 import { formatDate } from '@/lib/format'
+import { resolveCustomerName } from '@/lib/customerName'
 
 export function ContractsTable({ rows, customerMap }: { rows: Contract[]; customerMap: Map<string, string> }) {
-  const customerName = (r: Contract) => customerMap.get(r['customer-source-id']) || r['customer-source-id'] || '—'
+  const customerName = (r: Contract) => resolveCustomerName(r as unknown as Record<string, unknown>, customerMap)
 
   const columns: Column<Contract>[] = [
     {

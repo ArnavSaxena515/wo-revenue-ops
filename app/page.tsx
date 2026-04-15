@@ -173,7 +173,7 @@ export default function Page() {
                 {tab === 'customers' && <CustomersTable rows={data.customers} />}
                 {tab === 'contracts' && <ContractsTable rows={data.contracts} customerMap={customerMap} />}
                 {tab === 'invoices' && <InvoicesTable rows={data.invoices} customers={data.customers} />}
-                {tab === 'revenue' && <RevenueRecognitionTab rows={data.revenue_recognition} />}
+                {tab === 'revenue' && <RevenueRecognitionTab rows={data.revenue_recognition} customerMap={customerMap} />}
               </>
             )}
           </div>
