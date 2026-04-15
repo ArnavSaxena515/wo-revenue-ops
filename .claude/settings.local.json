@@ -11,7 +11,8 @@
       "Bash(git push:*)",
       "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Fix TS inference error in scanKeys destructuring\")",
       "Bash(curl -s https://wo-revenue-ops-q67f.vercel.app/api/data)",
-      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Ingest: tolerant payload shapes + /api/debug endpoint\")"
+      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Ingest: tolerant payload shapes + /api/debug endpoint\")",
+      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Ingest: auto-route Refold bulk array by record shape\")"
     ]
   }
 }
