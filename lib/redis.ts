@@ -19,9 +19,11 @@ export async function scanKeys(pattern: string): Promise<string[]> {
   let cursor: string | number = 0
   const keys: string[] = []
   do {
-    const [next, batch] = await redis.scan(cursor, { match: pattern, count: 1000 })
+    const result: [string | number, string[]] = await redis.scan(cursor, { match: pattern, count: 1000 })
+    const nextCursor = result[0]
+    const batch = result[1]
     keys.push(...batch)
-    cursor = next
+    cursor = nextCursor
   } while (cursor && cursor !== '0' && cursor !== 0)
   return keys
 }
