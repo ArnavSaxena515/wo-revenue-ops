@@ -13,7 +13,8 @@
       "Bash(curl -s https://wo-revenue-ops-q67f.vercel.app/api/data)",
       "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Ingest: tolerant payload shapes + /api/debug endpoint\")",
       "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Ingest: auto-route Refold bulk array by record shape\")",
-      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Reduce post-sync polling window from 60s to 40s\")"
+      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m \"Reduce post-sync polling window from 60s to 40s\")",
+      "Bash(git -c user.email=arnav@anthropic.com -c user.name=Arnav commit -m 'Reject Stripe-ID-shaped values when resolving customer name:*)"
     ]
   }
 }

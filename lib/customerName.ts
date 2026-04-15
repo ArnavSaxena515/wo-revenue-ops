@@ -6,6 +6,19 @@ function nonEmpty(v: unknown): string | null {
   return t.length > 0 ? t : null
 }
 
+// Values that look like Stripe object IDs (cus_..., sub_..., ch_..., in_...) are
+// not human-readable names — reject them so we fall through to the customer lookup.
+function looksLikeStripeId(v: string): boolean {
+  return /^(cus|sub|ch|in|inv|price|prod|si|plan)_[A-Za-z0-9]+$/.test(v)
+}
+
+function nonEmptyName(v: unknown): string | null {
+  const s = nonEmpty(v)
+  if (!s) return null
+  if (looksLikeStripeId(s)) return null
+  return s
+}
+
 export function buildCustomerMap(customers: Customer[]): Map<string, string> {
   const m = new Map<string, string>()
   for (const c of customers) {
@@ -25,9 +38,9 @@ export function resolveCustomerName(
   customerMap: Map<string, string>,
 ): string {
   const direct =
-    nonEmpty(record['customer-name']) ||
-    nonEmpty(record['customerName']) ||
-    nonEmpty(record['customer'])
+    nonEmptyName(record['customer-name']) ||
+    nonEmptyName(record['customerName']) ||
+    nonEmptyName(record['customer'])
   if (direct) return direct
   const cid = nonEmpty(record['customer-source-id']) || nonEmpty(record['customer_source_id'])
   if (cid) {
